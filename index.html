@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Literature Field Guide</title>
+<meta name="claude:search" content="An interactive study guide for a ninth grade literature final on Sophocles' Antigone and William Golding's Lord of the Flies. Students read detailed scene and chapter summaries, follow the Chorus ode by ode, take quizzes, write short answers, drill flashcards, review saved mistakes, take a practice final and get feedback on essays. It has a vintage parchment field-journal look with engraved character portraits and scene illustrations.">
+<style>
+@font-face{font-family:"Cormorant Garamond";font-weight:600;font-display:swap;src:url("fonts/cormorant-garamond-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:700;font-display:swap;src:url("fonts/cormorant-garamond-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Source Serif 4";font-weight:400;font-display:swap;src:url("fonts/source-serif-4-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Source Serif 4";font-weight:600;font-display:swap;src:url("fonts/source-serif-4-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:400;font-display:swap;src:url("fonts/source-sans-3-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:600;font-display:swap;src:url("fonts/source-sans-3-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:700;font-display:swap;src:url("fonts/source-sans-3-latin-700-normal.woff2") format("woff2")}
+</style>
+<link rel="stylesheet" href="css/literature-field-guide.css">
+<style>
+/* App components built on the kit's variables (paper, ink, rule, accent). */
+:root{color-scheme:light;--good:#33452d;--good-soft:#dce0c6;--bad:#8a2b1d;--bad-soft:#f0d3c4}
+*{min-width:0}
+body{overflow-x:clip}
+.lfg-header{position:sticky;top:0;z-index:5}
+.lfg-nav{gap:.6rem}
+.lfg-nav a{white-space:nowrap}
+.lfg-button{min-height:44px;font-size:16px}
+button.lfg-button{font-family:var(--ui-font)}
+button.lfg-outline{background:transparent}
+.lfg-quiz,.lfg-panel{scroll-margin-top:80px}
+.lfg-quiz{margin:1rem 0}
+.lfg-quiz h3{font:600 1.08rem/1.45 var(--body-font);letter-spacing:0;margin:0 0 .7rem;color:var(--ink)}
+.opts{display:grid;gap:.5rem}
+.opt{display:block;width:100%;text-align:left;padding:.7rem .9rem;min-height:44px;background:var(--paper);border:1px solid var(--rule);font:1rem/1.45 var(--body-font);color:var(--ink);cursor:pointer}
+.opt:hover{background:var(--accent-soft)}
+.opt.right{background:var(--good-soft);border-color:var(--good);border-left-width:5px}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad);border-left-width:5px}
+.why{margin-top:.7rem;color:var(--muted);font-size:.97rem}
+.ok{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}
+.small{font:.9rem/1.4 var(--ui-font);color:var(--muted)}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-top:.8rem}
+.tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0 1.2rem}
+textarea,input[type=text],select{font:16px/1.55 var(--body-font);color:var(--ink);border:1px solid var(--rule);background:#fffaf0;padding:.65rem}
+textarea{width:100%;min-height:140px;background:#fffaf0 url("assets/shared/textures/ruled-paper.webp");background-size:420px}
+input[type=text]{width:100%;min-height:44px}
+select{min-height:44px;font-family:var(--ui-font)}
+.model{background:var(--accent-soft);border-left:4px solid var(--accent);padding:.9rem 1rem;margin-top:.8rem}
+.model h4{font:700 1.2rem var(--display-font);margin:.6rem 0 .3rem}
+.kw{display:inline-block;padding:.1em .6em;margin:.15em;font:.88rem var(--ui-font);border:1px solid var(--rule);background:var(--paper-light)}
+.kw.hit{border-color:var(--good);color:var(--good)}.kw.miss{border-color:var(--bad);color:var(--bad)}
+.score{font:700 1.05rem var(--ui-font);color:var(--accent-dark)}
+.bar{height:8px;background:var(--paper);border:1px solid var(--rule);margin:.6rem 0}.bar i{display:block;height:100%;background:var(--accent)}
+.fcard{max-width:640px;margin:.6rem auto}
+.face{min-height:250px;display:flex;align-items:center;justify-content:center;text-align:center;padding:2.6rem 2.4rem;cursor:pointer;background:var(--paper-light) url("assets/shared/decorations/ornamental-frame.webp") center/100% 100% no-repeat;background-blend-mode:multiply;border:1px solid var(--rule);box-shadow:2px 3px 0 rgba(75,54,24,.12);font:700 clamp(1.4rem,3.4vw,1.9rem)/1.2 var(--display-font)}
+.face.back{font:1.08rem/1.55 var(--body-font);background-color:var(--accent-soft)}
+.lfg-sidebar{background-size:300px}
+.theme-lotf .lfg-sidebar{background-image:linear-gradient(rgba(32,46,27,.86),rgba(32,46,27,.86)),url("assets/shared/textures/forest-cloth.webp")}
+.theme-antigone .lfg-sidebar{background-image:linear-gradient(rgba(112,37,22,.86),rgba(112,37,22,.86)),url("assets/shared/textures/terracotta-paper.webp")}
+.lfg-sidebar{max-height:calc(100vh - 90px);overflow:auto;top:76px}
+.lfg-sidebar a{line-height:1.3}
+.mhead{display:grid;grid-template-columns:150px minmax(0,1fr);gap:1.2rem;align-items:center;margin-bottom:.4rem}
+.mhead img{width:150px;aspect-ratio:1;object-fit:cover;border:1px solid var(--rule);box-shadow:2px 2px 0 rgba(75,54,24,.13)}
+.mhead h2{margin:.1rem 0 0;font-size:clamp(2rem,4.6vw,3.2rem)}
+@media(max-width:560px){.mhead{grid-template-columns:90px minmax(0,1fr)}.mhead img{width:90px}}
+ol.beats{padding-left:1.4em;margin:0}ol.beats li{margin:.5rem 0}
+table{border-collapse:collapse;width:100%;background:var(--paper-light)}
+th,td{border-bottom:1px solid var(--rule);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{font:600 .85rem var(--ui-font);color:var(--muted);background:var(--accent-soft)}
+td:first-child{font-weight:600;width:32%}
+@media(max-width:600px){table{font-size:.93rem}td:first-child{width:38%}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem}
+.stat{border-left:4px solid var(--terracotta);padding:.2rem .9rem}
+.stat b{display:block;font:700 2.6rem/1 var(--display-font);color:var(--terracotta)}
+.stat span{font:.95rem var(--ui-font);color:var(--muted)}
+.modlist{display:grid;gap:.45rem}
+.modlist a{display:flex;justify-content:space-between;gap:.8rem;padding:.6rem .8rem;background:var(--paper-light);border:1px solid var(--rule);text-decoration:none;color:var(--ink);font-family:var(--ui-font)}
+.modlist a:hover{background:var(--accent-soft)}
+.modlist a span:last-child{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.keyline{display:block;width:min(420px,80%);height:28px;margin:1.6rem auto;object-fit:contain}
+.mini-art{display:flex;justify-content:center;gap:1.4rem;margin-bottom:.6rem}.mini-art img{width:70px;height:64px}
+details{border:1px solid var(--rule);background:var(--paper-light);padding:.8rem 1rem;margin:1rem 0}
+summary{cursor:pointer;font:700 1.05rem var(--ui-font)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#292c1f;color:#fff4dd;padding:.7rem 1.1rem;border:1px solid #bba47a;z-index:9;font-family:var(--ui-font)}
+.lfg-shell>.lfg-study:first-child{margin-top:0;border-top:0;padding-top:.4rem}
+.cue{font-style:italic;color:var(--accent-dark)}
+@media(max-width:760px){.lfg-sidebar{max-height:none;top:auto}.lfg-header{position:static}}
+</style>
+</head>
+<body>
+<header class="lfg-header"><a class="lfg-brand" href="#home">The Literature Field Guide</a><nav class="lfg-nav" id="nav" aria-label="Primary"><a href="#home">Home</a><a href="#antigone">Antigone</a><a href="#lotf">Lord of the Flies</a><a href="#cards">Flashcards</a><a href="#mistakes">My mistakes</a><a href="#final">Practice final</a><a href="#essay">Essay prep</a></nav></header>
+<main class="lfg-shell" id="app"><p>Loading the study guide…</p></main>
+<footer class="lfg-footer">The Literature Field Guide, a study guide for the Antigone and Lord of the Flies final</footer>
+<script src="ant.js"></script>
+<script src="lotf0.js"></script>
+<script src="lotf1.js"></script>
+<script src="lotf2.js"></script>
+<script src="essays.js"></script>
+<script src="chorus.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

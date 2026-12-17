@@ -1,0 +1,98 @@
+/* Literature Field Guide — original vintage literary website theme.
+   Font stack works offline. Optional web fonts: Cormorant Garamond + Source Serif 4. */
+:root {
+  --paper: #f2e7d1;
+  --paper-light: #faf1df;
+  --ink: #29281c;
+  --muted: #655b49;
+  --rule: #a19a77;
+  --forest: #33452d;
+  --terracotta: #9b3d26;
+  --gold: #ac852e;
+  --blue: #456d70;
+  --accent: var(--forest);
+  --accent-dark: #202e1b;
+  --accent-soft: #dce0c6;
+  --display-font: "Cormorant Garamond", "EB Garamond", Georgia, serif;
+  --body-font: "Source Serif 4", "Libre Baskerville", Georgia, serif;
+  --ui-font: "Source Sans 3", system-ui, sans-serif;
+  --page-texture: url("../assets/shared/textures/parchment.webp");
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper) var(--page-texture) repeat; color: var(--ink); font-family: var(--body-font); font-size: 1rem; line-height: 1.65; }
+img { max-width: 100%; display: block; }
+a { color: var(--accent-dark); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid #26688c; outline-offset: 4px; }
+h1,h2,h3 { font-family: var(--display-font); line-height: 1.13; margin: 0 0 .45em; font-weight: 700; letter-spacing: -.025em; }
+h1 { font-size: clamp(2.8rem,6.5vw,5.5rem); }
+h2 { font-size: clamp(1.9rem,4.2vw,3.1rem); color: var(--accent-dark); }
+h3 { font-size: clamp(1.2rem,2.1vw,1.65rem); }
+p { margin: 0 0 1em; }
+.theme-lotf { --accent: #40562e; --accent-dark: #23351e; --accent-soft: #dce0cb; }
+.theme-antigone { --accent: #9b3d26; --accent-dark: #702516; --accent-soft: #edd0b7; }
+.lfg-shell { max-width: 1320px; margin: 0 auto; padding: clamp(1rem,3vw,2rem); }
+.lfg-header { background: #292c1f; color: #fff4dd; border-bottom: 3px double #bba47a; padding: .7rem clamp(1rem, 3.5vw, 3rem); display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.lfg-brand { font: 700 clamp(1rem,2vw,1.45rem)/1.1 var(--display-font); text-decoration: none; color: inherit; letter-spacing: .12em; text-transform: uppercase; }
+.lfg-nav { display: flex; gap: 1rem; flex-wrap: wrap; }
+.lfg-nav a { color: inherit; text-decoration: none; padding: .4em .3em; font-family: var(--ui-font); font-size: .9rem; }
+.lfg-nav a:hover, .lfg-nav a[aria-current="page"] { border-bottom: 2px solid #dfb879; }
+.lfg-masthead { text-align: center; padding: clamp(2rem,6vw,4rem) 1rem 1.5rem; border-bottom: 3px double var(--rule); margin-bottom: 1.4rem; }
+.lfg-masthead h1 { color: var(--terracotta); }
+.lfg-masthead p { color: var(--muted); font-size: clamp(1rem,2.3vw,1.3rem); }
+.lfg-book-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(1rem,2.4vw,2rem); }
+.lfg-book { border: 1px solid var(--rule); padding: .45rem; background: var(--paper-light); box-shadow: 2px 3px 0 rgba(75,54,24,.12); }
+.lfg-cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--rule); }
+.lfg-book-content { padding: clamp(.75rem,1.75vw,1.3rem); }
+.lfg-book-content p { color: var(--muted); }
+.lfg-button { background: var(--accent); color: #fff7e3; display: inline-block; font: 650 .95rem/1.2 var(--ui-font); text-decoration: none; padding: .85rem 1.25rem; border: 1px solid var(--accent-dark); border-radius: 2px; box-shadow: 2px 2px 0 var(--accent-dark); cursor: pointer; }
+.lfg-button:hover { background: var(--accent-dark); }
+.lfg-outline { background: transparent; color: var(--accent-dark); border-color: var(--rule); box-shadow: none; }
+.lfg-outline:hover { background: var(--accent-soft); }
+.lfg-topic-nav { display: flex; justify-content: center; gap: .7rem; flex-wrap: wrap; margin: 1.4rem 0; }
+.lfg-section-title { display: flex; gap: 1rem; align-items: center; margin: 2rem 0 1rem; }
+.lfg-section-title:after { content: ""; height: 1px; flex: 1; background: var(--rule); }
+.lfg-study { display: grid; grid-template-columns: minmax(170px,215px) minmax(0,1fr); gap: clamp(1rem,2.5vw,2rem); margin-block: 3rem; scroll-margin-top: 1rem; border-top: 3px double var(--rule); padding-top: 1.7rem; }
+.lfg-sidebar { align-self: start; position: sticky; top: 1rem; padding: 1.1rem; background: var(--accent-dark); color: #fff5e2; border: 1px solid var(--accent); }
+.lfg-sidebar h3 { color: inherit; font-size: 1.25rem; }
+.lfg-sidebar a { display: block; color: inherit; padding: .45em .5em; margin-block: .15rem; text-decoration: none; font-family: var(--ui-font); font-size: .9rem; }
+.lfg-sidebar a:hover, .lfg-sidebar a[aria-current="page"] { color: var(--accent-dark); background: var(--paper-light); }
+.lfg-study-main { min-width: 0; }
+.lfg-hero { position: relative; min-height: 280px; padding: clamp(1rem,4vw,3rem); display: flex; align-items: flex-end; color: #fff7df; overflow: hidden; border: 1px solid var(--rule); }
+.lfg-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.lfg-hero:after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg,rgba(19,22,17,.87),rgba(19,22,17,.32) 75%,transparent); z-index: 0; }
+.lfg-hero-content { position: relative; z-index: 1; max-width: 85%; }
+.lfg-hero h2 { font-size: clamp(2.5rem,6vw,4.5rem); color: inherit; margin: 0; text-shadow: 0 2px 3px #211b15; }
+.lfg-hero p { margin: .6em 0 0; }
+.lfg-panel { background: rgba(250,242,225,.85); border: 1px solid var(--rule); padding: 1.2rem; margin: 1.2rem 0; }
+.lfg-panel h3 { color: var(--accent-dark); }
+.lfg-card-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 1rem; }
+.lfg-card { background: var(--paper-light); border: 1px solid var(--rule); box-shadow: 2px 2px 0 rgba(75,54,24,.13); overflow: hidden; }
+.lfg-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.lfg-card h3 { margin: .75rem .8rem .25rem; }
+.lfg-card p { margin: .15rem .8rem .9rem; color: var(--muted); font-size: .9rem; }
+.lfg-quote { border-left: 4px solid var(--accent); background: var(--accent-soft); margin: 1rem 0; padding: 1.25rem; font-style: italic; }
+.lfg-divider { margin: 1.5rem 0; border: 0; border-top: 3px double var(--rule); }
+.lfg-quiz { border: 1px solid var(--accent); background: var(--paper-light); padding: 1.1rem; }
+.lfg-quiz label { padding: .5rem; display: block; cursor: pointer; }
+.lfg-quiz input { accent-color: var(--accent); }
+.lfg-footer { border-top: 3px double var(--rule); display: flex; justify-content: center; padding: 1.3rem; font-size: .9rem; color: var(--muted); text-align: center; }
+@media(max-width: 760px) {
+  .lfg-book-grid,.lfg-study { grid-template-columns: 1fr; }
+  .lfg-sidebar { position: static; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; padding: .75rem; }
+  .lfg-sidebar h3 { flex-basis: 100%; margin: 0; }
+  .lfg-sidebar a { font-size: .82rem; padding: .3em; }
+  .lfg-hero { min-height: 240px; }
+  .lfg-hero-content { max-width: 100%; }
+}
+@media(prefers-reduced-motion:reduce){ html{scroll-behavior:auto} }
+/* The included panorama art has pale negative space on the left for live text. */
+.lfg-hero { align-items: center; color: var(--accent-dark); }
+.lfg-hero:after { background: linear-gradient(90deg,rgba(242,229,199,.68),rgba(242,229,199,.18) 65%,transparent); }
+.lfg-hero h2 { max-width: 8em; text-shadow: 0 1px 0 #f5e8d3; }
+.lfg-hero-content { max-width: 64%; }
+@media(max-width:760px) { .lfg-hero-content { max-width: 100%; } .lfg-hero:after { background: rgba(244,231,204,.67); } }
+/* White-backed decorative ink art can be blended onto parchment. */
+.lfg-decoration { mix-blend-mode: multiply; object-fit: contain; }
+.lfg-masthead-art { display: flex; align-items: center; justify-content: center; gap: clamp(.5rem,3vw,2rem); margin: 0 auto 1rem; max-height: 72px; }
+.lfg-masthead-art img { width: clamp(45px,8vw,80px); height: 72px; }
