@@ -18,14 +18,24 @@ const ESS = W.ESSAYS || { tips: [], prompts: [] };
 
 // ---------- storage ----------
 const KEY = "lit9-final-v1";
-let S = { mis: {}, best: {}, known: {} };
+let S = { mis: {}, best: {}, known: {}, ver: {}, done: {}, sa: {} };
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const miss = (k, on) => { if (on) S.mis[k] = (S.mis[k] || 0) + 1; else delete S.mis[k]; save(); };
 const toast = t => { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 1600); };
 
 // ---------- item lookup ----------
-const item = k => { const [type, mid, i] = k.split("|"); const m = MODS[mid]; if (!m) return null; const arr = type === "mcq" ? m.mcq : type === "sa" ? m.sa : m.cards; return arr && arr[+i] ? { type, m, i: +i, d: arr[+i], k } : null; };
+const ALT = W.ALT || {};
+const versions = m => [m.mcq || [], ...((ALT[m.id] || []).filter(v => Array.isArray(v) && v.length))];
+const qKey = (m, v, i) => v ? `mcqv|${m.id}|${v}|${i}` : `mcq|${m.id}|${i}`;
+const item = k => { const p = k.split("|"); const type = p[0], m = MODS[p[1]]; if (!m) return null;
+  if (type === "mcqv") { const arr = versions(m)[+p[2]]; const d = arr && arr[+p[3]]; return d ? { type: "mcq", m, d, k } : null; }
+  const i = +p[2], arr = type === "mcq" ? m.mcq : type === "sa" ? m.sa : m.cards; return arr && arr[i] ? { type, m, i, d: arr[i], k } : null; };
+const D = id => (S.done[id] = S.done[id] || {});
+const parts = m => ["notes", "quiz", ...((m.sa || []).length ? ["write"] : [])];
+const doneCount = m => parts(m).filter(x => (S.done[m.id] || {})[x]).length;
+const isDone = m => doneCount(m) === parts(m).length;
+const tick = m => isDone(m) ? "✓ " : "";
 
 // ---------- renderers ----------
 const mcqHTML = (k, d, n) => {
@@ -61,7 +71,7 @@ function wireSA(root, onAnswer) {
         <div class="row"><span class="small">Key ideas you used (${hits.length} of ${kws.length})</span> ${kws.map(w => `<span class="kw ${hits.includes(w) ? "hit" : "miss"}">${esc(w)}</span>`).join("")}</div>
         <div class="row"><span class="small">How did you do?</span><button class="lfg-button" data-g="1">I got it</button><button class="lfg-button lfg-outline" data-g="0">I missed parts</button></div>`;
       r.querySelectorAll("[data-g]").forEach(b => b.onclick = () => {
-        const ok = b.dataset.g === "1"; miss(it.k, !ok);
+        const ok = b.dataset.g === "1"; miss(it.k, !ok); S.sa[it.k] = 1; const mm = it.m; if ((mm.sa || []).every((_, j) => S.sa[`sa|${mm.id}|${j}`])) D(mm.id).write = true; save();
         r.querySelectorAll("[data-g]").forEach(x => x.disabled = true);
         toast(ok ? "Nice work, that one is cleared." : "That one is saved to My mistakes."); onAnswer && onAnswer(ok);
       });
@@ -132,19 +142,20 @@ const BOOKART = {
 const img = (src, alt, cls, st) => `<img src="${src}" alt="${esc(alt || "")}" loading="lazy"${cls ? ` class="${cls}"` : ""}${st ? ` style="${st}"` : ""}>`;
 const deco = (...names) => `<div class="lfg-masthead-art" aria-hidden="true">${names.map(n => img(AD + n + ".webp", "", "lfg-decoration")).join("")}</div>`;
 const keyline = name => img(AD + (name || "greek-key") + ".webp", "", "lfg-decoration keyline");
-const bestTag = m => S.best[m.id] != null ? "Best quiz " + S.best[m.id] + "%" : (m.mcq || []).length + " questions";
+const bestTag = m => isDone(m) ? "✓ Complete" : `${doneCount(m)} of ${parts(m).length} parts done${S.best[m.id] != null ? ", best quiz " + S.best[m.id] + "%" : ""}`;
 const cardGrid = list => `<div class="lfg-card-grid">${list.map(c => `<article class="lfg-card">${img(c[0], c[1])}<h3>${esc(c[1])}</h3><p>${esc(c[2])}</p></article>`).join("")}</div>`;
-const sidebar = (b, cur) => `<aside class="lfg-sidebar"><h3>${esc(b.title)}</h3><a href="#${b.key}"${cur ? "" : ` aria-current="page"`}>Overview</a>${b.modules.map(m => `<a href="#${m.id}"${cur === m.id ? ` aria-current="page"` : ""}>${esc(m.short || m.title)}</a>`).join("")}</aside>`;
+const sidebar = (b, cur) => `<aside class="lfg-sidebar"><h3>${esc(b.title)}</h3><a href="#${b.key}"${cur ? "" : ` aria-current="page"`}>Overview</a>${b.modules.map(m => `<a href="#${m.id}"${cur === m.id ? ` aria-current="page"` : ""}>${tick(m)}${esc(m.short || m.title)}</a>`).join("")}</aside>`;
 
 function home() {
   const misN = Object.keys(S.mis).length;
-  const totalQ = Object.values(MODS).reduce((a, m) => a + (m.mcq || []).length + (m.sa || []).length, 0);
+  const totalQ = Object.values(MODS).reduce((a, m) => a + versions(m).reduce((x, v) => x + v.length, 0) + (m.sa || []).length, 0);
   const totalC = Object.values(MODS).reduce((a, m) => a + (m.cards || []).length, 0);
   const bookCard = b => { const art = BOOKART[b.key]; return `<article class="lfg-book theme-${b.key}">${img(art.cover, art.coverAlt, "lfg-cover")}<div class="lfg-book-content"><h2>${esc(b.title)}</h2><p>${esc(art.tag)}</p><a class="lfg-button" href="#${b.key}">Open the study guide →</a></div></article>`; };
   return `<section class="lfg-masthead">${deco("palm-frond", "open-book", "olive-branch")}<h1>Your study guide for the final</h1><p>This guide walks through every scene of Antigone and every chapter of Lord of the Flies in detail, and it gives you quizzes, written responses, flashcards, a practice final and essay feedback along the way. Anything you get wrong is saved so you can come back to it.</p></section>
   <section class="lfg-book-grid" aria-label="Study guides">${BOOKS.map(bookCard).join("")}</section>
   <h2 class="lfg-section-title">Study by topic</h2>
   <nav class="lfg-topic-nav" aria-label="Topics"><a class="lfg-button lfg-outline" href="#ant-chorus">The Chorus, ode by ode</a><a class="lfg-button lfg-outline" href="#lotf-13">Lord of the Flies symbols</a><a class="lfg-button lfg-outline" href="#ant-8">Antigone themes</a><a class="lfg-button lfg-outline" href="#cards">Flashcards</a><a class="lfg-button lfg-outline" href="#final">Practice final</a><a class="lfg-button lfg-outline" href="#essay">Essay prep</a></nav>
+  <div class="lfg-panel"><h3>Your progress</h3>${BOOKS.map(b => { const n = b.modules.filter(isDone).length, t = b.modules.length; return `<p class="small" style="margin:.6rem 0 .2rem">${esc(b.title)}, ${n} of ${t} modules complete</p><div class="bar"><i style="width:${t ? n / t * 100 : 0}%"></i></div>`; }).join("")}<p class="small">A module counts as complete when you've marked its notes as read, scored 80% or higher on one of its quiz versions, and answered every written question.</p></div>
   <div class="lfg-panel"><div class="stats"><div class="stat"><b>${totalQ}</b><span>quiz and written questions</span></div><div class="stat"><b>${totalC}</b><span>flashcards</span></div><div class="stat"><b>${misN}</b><span><a href="#mistakes">saved mistakes to review</a></span></div></div></div>
   <div class="lfg-panel"><h3>Tonight's plan, in about two to three hours</h3><ol class="beats"><li>For each book, read the Notes tab of every module and then take its quiz, starting with the Background and Themes modules.</li><li>Work through the Chorus module with your Penguin copy open, since the odes are the hardest part of Antigone.</li><li>Do the Write tab on at least half the modules, because the final has short written responses.</li><li>Pick a prompt in Essay prep, write from your own outline, and use the feedback to see what evidence you could add.</li><li>Run the flashcards in Learn mode until every card is learned, then take the practice final and clear My mistakes.</li><li>Tomorrow morning, take one more pass through My mistakes and then stop studying.</li></ol></div>
   ${keyline("ornamental-flourish")}`;
@@ -155,7 +166,7 @@ function bookPage(b) {
   return `<section class="lfg-study theme-${b.key}">${sidebar(b, "")}<div class="lfg-study-main">
   <div class="lfg-hero">${img(art.pano, "")}<div class="lfg-hero-content"><h2>${esc(b.title)}</h2><p>${esc(b.by || "")}</p></div></div>
   <div class="lfg-panel"><h3>How this guide works</h3><p>${esc(b.note || "")}</p></div>
-  <h3 class="lfg-section-title">Study modules</h3><div class="modlist">${b.modules.map(m => `<a href="#${m.id}"><span>${esc(m.title)}</span><span>${bestTag(m)}</span></a>`).join("")}</div>
+  <h3 class="lfg-section-title">Study modules</h3><div class="modlist">${b.modules.map(m => `<a href="#${m.id}"><span>${tick(m)}${esc(m.title)}</span><span>${bestTag(m)}</span></a>`).join("")}</div>
   <h3 class="lfg-section-title">Characters</h3>${cardGrid(art.chars)}
   <h3 class="lfg-section-title">Symbols and scenes</h3>${cardGrid(art.syms)}
   ${keyline(b.key === "lotf" ? "palm-frond" : "greek-key")}</div></section>`;
@@ -164,18 +175,20 @@ function bookPage(b) {
 let modTab = "notes";
 function modPage(m) {
   const b = m.book, i = b.modules.indexOf(m), prev = b.modules[i - 1], next = b.modules[i + 1];
-  const tabs = [["notes", "Notes"], ["quiz", `Quiz (${(m.mcq || []).length})`], ["write", `Write (${(m.sa || []).length})`], ["cards", `Flashcards (${(m.cards || []).length})`]];
+  const dn = S.done[m.id] || {}; const vs = versions(m), vi = (S.ver[m.id] || 0) % vs.length, quiz = vs[vi];
+  const tabs = [["notes", `${dn.notes ? "✓ " : ""}Notes`], ["quiz", `${dn.quiz ? "✓ " : ""}Quiz (${quiz.length})`], ...((m.sa || []).length ? [["write", `${dn.write ? "✓ " : ""}Write (${(m.sa || []).length})`]] : []), ["cards", `Flashcards (${(m.cards || []).length})`]];
+  const readBtn = `<div class="row">${dn.notes ? `<span class="ok">✓ You've marked these notes as read.</span>` : `<button class="lfg-button lfg-outline" data-act="read">I've read these notes</button>`}<button class="lfg-button" data-tab="quiz">Take the quiz</button></div>`;
   let body = "";
   if (modTab === "notes" && m.odes) {
-    body = `${m.intro ? `<div class="lfg-panel"><p>${esc(m.intro)}</p></div>` : ""}${m.odes.map(o => `<h3 class="lfg-section-title">${esc(o.name)}</h3>${o.where ? `<p class="small">${esc(o.where)}</p>` : ""}${(o.stanzas || []).map(st => `<div class="lfg-panel stanza"><p class="small">${esc([st.part, st.speaker !== "Chorus" || !st.part ? st.speaker : "", st.lines ? "lines " + st.lines : ""].filter(Boolean).join(" · "))}</p>${st.cue ? `<p class="cue">Begins with “${esc(st.cue)}…”</p>` : ""}<p>${esc(st.plain)}</p></div>`).join("")}${o.why ? `<blockquote class="lfg-quote"><b>Why it matters.</b> ${esc(o.why)}</blockquote>` : ""}`).join("")}<div class="row"><button class="lfg-button" data-tab="quiz">Take the quiz</button></div>`;
+    body = `${m.intro ? `<div class="lfg-panel"><p>${esc(m.intro)}</p></div>` : ""}${m.odes.map(o => `<h3 class="lfg-section-title">${esc(o.name)}</h3>${o.where ? `<p class="small">${esc(o.where)}</p>` : ""}${(o.stanzas || []).map(st => `<div class="lfg-panel stanza"><p class="small">${esc([st.part, st.speaker !== "Chorus" || !st.part ? st.speaker : "", st.lines ? "lines " + st.lines : ""].filter(Boolean).join(" · "))}</p>${st.cue ? `<p class="cue">Begins with “${esc(st.cue)}…”</p>` : ""}<p>${esc(st.plain)}</p></div>`).join("")}${o.why ? `<blockquote class="lfg-quote"><b>Why it matters.</b> ${esc(o.why)}</blockquote>` : ""}`).join("")}${readBtn}`;
   } else if (modTab === "notes" && m.quote) {
-    body = `<div class="lfg-panel">${(m.beats || []).map(x => `<p>${esc(x)}</p>`).join("")}</div>${(m.table || []).map(r => `<blockquote class="lfg-quote">${esc(r[1])}<br><span class="small" style="font-style:normal">${esc(r[0])}</span></blockquote>`).join("")}<div class="row"><button class="lfg-button" data-tab="quiz">Take the quiz</button></div>`;
+    body = `<div class="lfg-panel">${(m.beats || []).map(x => `<p>${esc(x)}</p>`).join("")}</div>${(m.table || []).map(r => `<blockquote class="lfg-quote">${esc(r[1])}<br><span class="small" style="font-style:normal">${esc(r[0])}</span></blockquote>`).join("")}${readBtn}`;
   } else if (modTab === "notes") {
     body = `<div class="lfg-panel"><h3>What happens, in order</h3><ol class="beats">${(m.beats || []).map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>
     <div class="lfg-panel"><h3>Niche details to memorize</h3><table><thead><tr><th>Detail</th><th>What to remember</th></tr></thead><tbody>${(m.table || []).map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</tbody></table></div>
-    <div class="row"><button class="lfg-button" data-tab="quiz">Take the quiz</button></div>`;
+    ${readBtn}`;
   } else if (modTab === "quiz") {
-    body = `<p class="score" id="sc">Score so far: 0 of ${(m.mcq || []).length}</p>${(m.mcq || []).map((d, k) => mcqHTML(`mcq|${m.id}|${k}`, d, k + 1)).join("")}<div class="row"><button class="lfg-button lfg-outline" data-tab="quiz">Retake the quiz in a new order</button></div>`;
+    body = `<div class="lfg-panel"><p style="margin:0"><b>Version ${vi + 1} of ${vs.length}.</b> ${dn.quiz ? "You've already passed this quiz, so this round is extra practice." : "Score 80% or higher to complete the quiz. If you score lower, your next try uses a different version with new questions."}</p></div><p class="score" id="sc">Score so far: 0 of ${quiz.length}</p>${quiz.map((d, k) => mcqHTML(qKey(m, vi, k), d, k + 1)).join("")}<div class="row" id="qnext"><button class="lfg-button lfg-outline" data-act="nextver">Switch to version ${(vi + 1) % vs.length + 1}</button></div>`;
   } else if (modTab === "write") {
     body = `<blockquote class="lfg-quote">Write a full answer before you check it, and name specific characters, objects and moments the way you would on the final.</blockquote>${(m.sa || []).map((d, k) => saHTML(`sa|${m.id}|${k}`, d, k + 1)).join("")}`;
   } else body = `<div id="deck"></div>`;
@@ -187,7 +200,9 @@ function modPage(m) {
 }
 function wireMod(m) {
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { modTab = b.dataset.tab; render(); scrollTo(0, 0); });
-  if (modTab === "quiz") { let right = 0, n = 0; const tot = (m.mcq || []).length; wireMCQ($("#app"), ok => { n++; if (ok) right++; $("#sc").textContent = `Score so far: ${right} of ${tot}`; if (n === tot) { const p = Math.round(right / tot * 100); S.best[m.id] = Math.max(S.best[m.id] || 0, p); save(); $("#sc").textContent = `Final score: ${right} of ${tot}, which is ${p}%`; } }); }
+  const rd = document.querySelector("[data-act=read]"); if (rd) rd.onclick = () => { D(m.id).notes = true; save(); render(); };
+  const nv = document.querySelector("[data-act=nextver]"); if (nv) nv.onclick = () => { S.ver[m.id] = (S.ver[m.id] || 0) + 1; save(); render(); scrollTo(0, 0); };
+  if (modTab === "quiz") { let right = 0, n = 0; const vs = versions(m), vi = (S.ver[m.id] || 0) % vs.length, tot = vs[vi].length; wireMCQ($("#app"), ok => { n++; if (ok) right++; $("#sc").textContent = `Score so far: ${right} of ${tot}`; if (n === tot) { const p = Math.round(right / tot * 100); S.best[m.id] = Math.max(S.best[m.id] || 0, p); const pass = p >= 80; if (pass) D(m.id).quiz = true; S.ver[m.id] = (S.ver[m.id] || 0) + 1; save(); const nx = (vi + 1) % vs.length + 1; $("#sc").textContent = `Final score: ${right} of ${tot}, which is ${p}%`; $("#qnext").innerHTML = pass ? `<span class="ok">✓ You passed this quiz.</span><button class="lfg-button lfg-outline" data-act="again">Practice with version ${nx}</button>` : `<span class="no">You need 80% to pass, so your next try will use version ${nx} with different questions.</span><button class="lfg-button" data-act="again">Try version ${nx} now</button>`; $("[data-act=again]").onclick = () => { render(); scrollTo(0, 0); }; } }); }
   if (modTab === "write") wireSA($("#app"));
   if (modTab === "cards") deckUI($("#deck"), cardsOf([m]), m.title);
 }
@@ -241,7 +256,7 @@ function wireFinal() {
   if (st) st.onclick = () => {
     const bk = $("#fbook").value, n = +$("#fn").value;
     const mods = Object.values(MODS).filter(m => bk === "both" || m.book.key === bk);
-    const mcq = shuffle(mods.flatMap(m => (m.mcq || []).map((d, i) => `mcq|${m.id}|${i}`))).slice(0, n);
+    const mcq = shuffle(mods.flatMap(m => versions(m).flatMap((v, vi) => v.map((d, i) => qKey(m, vi, i))))).slice(0, n);
     const sa = shuffle(mods.flatMap(m => (m.sa || []).map((d, i) => `sa|${m.id}|${i}`))).slice(0, 4);
     const pool = ESS.prompts.filter(p => bk === "both" || (bk === "antigone" ? p.book !== "Lord of the Flies" : p.book !== "Antigone"));
     finalState = { mcq, sa, es: shuffle(pool)[0] }; render(); scrollTo(0, 0);

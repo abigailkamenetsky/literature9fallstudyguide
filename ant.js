@@ -759,12 +759,12 @@ beats: [
 "Eurydice turns and goes back into the palace without saying a single word.",
 "The Leader is disturbed by her silence, and the Messenger says he hopes she simply wants to mourn in private with her servants instead of crying out in public.",
 "The Leader answers that too much silence seems as dangerous as too much crying, so the Messenger goes inside to make sure she is not hiding something terrible.",
-"Creon enters carrying Haemon's body in his arms, and the Leader says the king is bringing the proof of his own madness with him.",
+"Creon enters with attendants who carry Haemon's body on a bier, and the Leader says the king is bringing the proof of his own madness with him.",
 "Creon cries out about the stubborn, deadly mistakes of his own twisted mind, and he asks the elders to look at the killer and the killed from the same family.",
 "He mourns that his son died young, cut off by Creon's own foolish decisions and not by any mistake of his own.",
 "The Leader says Creon has learned justice, but too late, and Creon agrees that he has learned it through pain.",
 "Creon says some god struck his head with a great weight and drove him into savage ways, trampling his joy.",
-"A servant, a second messenger, rushes out of the palace and tells Creon that more sorrow is waiting for him inside his own house.",
+"The Messenger, who had gone inside to check on the queen, comes back out of the palace and tells Creon that more sorrow is waiting for him inside his own house.",
 "He announces that the queen, the true mother of this dead boy, is dead, newly struck down by a fresh wound.",
 "Creon cries out to the harbor of Death that cannot be satisfied, asking why it is destroying him, and asks what new story of death is coming.",
 "The palace doors open, and Eurydice's body is revealed to everyone.",
@@ -800,7 +800,7 @@ table: [
 ["Marriage in death", "The Messenger says Haemon won his marriage rites in the house of Death."],
 ["Lesson of Haemon's death", "Bad judgment is the greatest evil a person can suffer."],
 ["Eurydice's exit", "She leaves without a word, and her silence alarms the Leader."],
-["Creon's entrance", "Creon carries Haemon's body in his arms."],
+["Creon's entrance", "Attendants carry Haemon's body on a bier as Creon enters."],
 ["Eurydice's death", "She stabbed herself at the altar after mourning her sons and cursing Creon."],
 ["Her other son", "Megareus died earlier in the war, and she mourns his noble fate."],
 ["Creon's confession", "He says the guilt is his alone because he killed his son and his wife."],
@@ -835,7 +835,7 @@ cards: [
 ["Eurydice's death", "She stabbed herself at the altar after cursing Creon as the killer of her sons."],
 ["Final lesson", "Wisdom is the greatest part of happiness, and proud men learn wisdom through suffering."],
 ["Breathing corpse", "The Messenger's phrase for a man who has lost all joy."],
-["Creon's entrance", "Creon comes in carrying Haemon's body in his arms."]
+["Creon's entrance", "Creon comes in with attendants carrying Haemon's body on a bier."]
 ]
 },
 {

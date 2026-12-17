@@ -451,7 +451,7 @@ beats: [
 "Ralph hides in a thicket near Castle Rock, wounded and bruised, and he examines the swollen spear wound over his ribs.",
 "He is now the hunted one, and he tries to tell himself that the tribe might leave him alone or just treat him as an outlaw.",
 "From his hiding place he watches the boys at Castle Rock and recognizes Bill, but then he decides that this painted savage is no longer really Bill.",
-"Ralph tries to convince himself that Piggy's death was an accident, but deep down he knows it was not, and he realizes that the tribe would hurt him too.",
+"Ralph tries to tell himself that the others might just leave him alone as an outcast, but he knows that the smashed conch and the deaths of Piggy and Simon mean the tribe will hurt him too.",
 "He eats fruit to keep up his strength and creeps through the forest, staying away from the paths the hunters use.",
 "In a clearing he comes upon the pig's skull on its stick, now picked clean and white, still grinning at him as if it knows something he does not.",
 "A sick fear and rage sweep over Ralph, and he hits the skull so hard that it splits into two pieces that lie on the ground, still grinning up at him.",
